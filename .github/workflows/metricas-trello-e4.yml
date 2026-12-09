@@ -1,0 +1,50 @@
+name: Metricas Kanban E4 - Trello
+
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Fecha inicial del periodo (AAAA-MM-DD)'
+        required: true
+        default: '2026-12-01'
+        type: string
+      hasta:
+        description: 'Fecha final del periodo (AAAA-MM-DD)'
+        required: true
+        default: '2026-12-16'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  calcular_metricas:
+    name: Consultar Trello y generar reportes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Obtener archivos del repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Calcular las cuatro metricas de Trello
+        env:
+          TRELLO_BOARD_ID: GzgWdXD1
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+          SPRINT_DESDE: ${{ inputs.desde }}
+          SPRINT_HASTA: ${{ inputs.hasta }}
+        run: python Calcular_Metricas_Trello_E4_Completo.py
+
+      - name: Adjuntar reportes CSV y JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: Reportes-Metricas-Kanban-E4
+          path: Reportes_Metricas_E4/
+          if-no-files-found: error
+          retention-days: 30
