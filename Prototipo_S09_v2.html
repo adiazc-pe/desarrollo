@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>GORE Ayacucho · Subsanación de observaciones · Prototipo v02</title>
+<style>
+:root{--ink:#20272d;--muted:#59666d;--accent:#852e46;--deep:#542034;--soft:#f5edf0;--paper:#fff;--bg:#f5f4f1;--line:#dcdedb;--teal:#27665e;--blue:#315e7b;--warning:#77551d;--focus:#1671ac;--error:#a22235;--radius:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+button,a,textarea,input,summary{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+textarea:focus{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:16px;top:-70px;background:#fff;padding:12px;z-index:9}.skip:focus{top:10px}
+.top{background:var(--deep);color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;gap:13px;align-items:center}.monogram{border:1px solid #b98b9c;padding:8px 9px;border-radius:8px;letter-spacing:.04em;font-size:15px;font-weight:700}
+.brand b{font-size:16px;display:block}.brand small{color:#e1cdd4;font-size:12px}
+.topright{font-size:12px;color:#e9dce1;text-align:right}.version{display:inline-block;padding:3px 9px;border:1px solid #b98b9c;border-radius:5px;margin-left:8px;color:#fff}
+.demo{background:#ebe9e3;color:#545b5c;text-align:center;font-size:12px;padding:7px 18px}
+.layout{max-width:1510px;margin:auto;display:grid;grid-template-columns:232px minmax(0,1fr);gap:30px;padding:28px 32px 40px}
+.sidebar{padding-top:9px}.overline{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--muted);margin:0 0 12px}
+.side-heading{font-size:16px;margin:0 0 20px}
+.current-item{border:1px solid #d7bdc5;background:var(--soft);border-radius:10px;padding:15px;position:relative}
+.current-item:before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:3px;background:var(--accent);border-radius:2px}
+.obs-label{font:700 11px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:var(--accent)}
+.current-item b{font-size:14px;display:block;margin:7px 0 10px}
+.side-meta{margin:24px 0 0}.side-meta dt{font-size:11px;color:var(--muted);margin:15px 0 2px}.side-meta dd{margin:0;font-size:13px}
+.scope{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.scope b{display:block;color:var(--ink);margin-bottom:5px}
+main{min-width:0}
+.breadcrumb{font-size:12px;color:var(--muted);margin:3px 0 8px}
+h1{font-size:clamp(24px,2.4vw,32px);line-height:1.15;letter-spacing:-.035em;margin:0 0 8px}
+.subtitle{margin:0 0 23px;color:var(--muted);font-size:14px}
+.progress{padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:23px}
+.progress-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;margin-bottom:10px}.progress-top b{color:var(--accent)}.progress-top span{color:var(--muted)}
+.progress-track{height:13px;border-radius:5px;background:#edeae8;overflow:hidden}.progress-fill{background:var(--accent);height:100%;width:20%;transition:width .2s}
+.steps{list-style:none;margin:13px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.step{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--muted);padding:6px 2px;font-size:12px;text-align:left;width:100%;border-radius:4px}
+.step:disabled{opacity:1;color:#747979}
+.step .num{font-size:11px;min-width:25px;height:25px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%}
+.step[aria-current=step]{color:var(--accent);font-weight:700}.step[aria-current=step] .num{background:var(--accent);color:#fff;border-color:var(--accent)}
+.step.done{color:var(--ink)}.step.done .num{border-color:#bba8af;color:var(--accent);background:var(--soft)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 3px 10px #242b2c03;overflow:clip}
+.panel-head{padding:24px 26px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:start}
+.panel-head h2{font-size:22px;line-height:1.25;letter-spacing:-.025em;margin:5px 0 7px}
+.panel-head p{margin:0;color:var(--muted);font-size:13px;max-width:640px}
+h2[tabindex="-1"]:focus{outline:none}
+.badge{font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:6px;white-space:nowrap;line-height:1.4;background:#f1efeb;color:#5c5650}
+.badge.pending{color:#72541c;background:#f9f2e2}.badge.accent{background:var(--soft);color:var(--accent)}.badge.blue{background:#eaf1f5;color:var(--blue)}
+.body{padding:24px 26px}
+.hero{display:grid;grid-template-columns:1fr 210px;gap:25px;padding-bottom:24px}
+.hero-title{font-size:24px;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}.hero p{color:var(--muted);margin:0;font-size:14px}
+.focus-card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fafaf7}.focus-card span{font-size:11px;color:var(--muted);display:block}.focus-card b{font-size:16px;display:block;margin:5px 0}.focus-card small{font-size:11px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);gap:18px;margin:0 0 22px;padding:18px 0}.facts dt{font-size:11px;color:var(--muted);margin-bottom:5px}.facts dd{font-size:13px;margin:0}
+.note{padding:13px 15px;border-radius:8px;font-size:13px;background:#f4f5f3;color:#455452;border:1px solid #e2e6e1;line-height:1.55}
+.note.blue{background:#edf3f7;border-color:#d9e4eb;color:#35556b}.note.warn{background:#fbf5e9;color:var(--warning);border-color:#e9d9b7}
+.note b{font-weight:600}.note p{margin:0}
+.actions{padding:18px 26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:18px;background:#fcfcfa}
+.actions-note{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:44px;padding:10px 18px;border-radius:7px;background:#fff;border:1px solid #bfc4c3;color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+.btn:hover{background:#f5f4f1}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:var(--deep)}
+.btn.small{min-height:36px;padding:7px 12px;font-size:12px}
+.text-button{border:0;padding:4px 0;background:transparent;color:var(--accent);font-size:12px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.info-card{border:1px solid var(--line);border-radius:9px;padding:17px}.info-card.tint{background:#fbf7f8;border-color:#e3cdd4}
+.info-card h3{font-size:14px;margin:0 0 9px;display:flex;gap:8px;align-items:center}.labelnum{font-size:10px;display:inline-grid;place-items:center;min-width:21px;height:21px;border:1px solid #d6c3c9;border-radius:5px;color:var(--accent)}
+.info-card p,.info-card ul{font-size:13px;margin:0;line-height:1.6}.info-card ul{padding-left:18px}.info-card li+li{margin-top:4px}
+.technical{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:12px 15px;font-size:13px}.technical summary{font-weight:600;cursor:pointer}.technical p{color:var(--muted);margin-bottom:0}
+.requirements{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.requirement{font-size:11px;padding:5px 8px;border:1px solid #d6d8d3;border-radius:5px;background:#fff;color:#525f5d}
+.requirement.linked{border-color:#b69aa4;background:var(--soft);color:var(--accent)}
+.prepare-layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(330px,1.1fr);gap:24px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.section-title h3{font-size:15px;margin:0}
+label.field-label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 12px}
+textarea{width:100%;min-height:177px;border:1px solid #adb7b7;border-radius:8px;padding:12px;font-size:14px;line-height:1.6;resize:vertical;background:#fff;color:var(--ink)}
+textarea[aria-invalid=true]{border-color:var(--error)}
+.form-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);margin:6px 0 16px}
+.mini-brief{background:#f7f6f3;border:1px solid var(--line);border-radius:8px;padding:15px;margin-top:18px}
+.mini-brief b{display:block;font-size:12px;margin-bottom:6px}.mini-brief p{margin:0 0 9px;font-size:12px;color:var(--muted)}
+.doc-list{display:grid;gap:9px}
+.doc{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}.doc.selected{border-color:#b58797;background:#fcf8f9}
+.doc-main{display:flex;align-items:start;gap:10px}.doc input{width:18px;height:18px;accent-color:var(--accent);margin:3px 0 0;flex-shrink:0}
+.doc label{font-weight:600;font-size:13px;display:block;cursor:pointer}
+.doc-desc{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.doc-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-left:28px}.doc-code{font-size:10px;color:var(--muted);letter-spacing:.025em}
+.coverage{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}.coverage p{font-size:12px;color:var(--muted);margin:0}
+.errorbox{border:1px solid #d8949e;background:#fff3f3;color:#8b1a2a;padding:13px 15px;border-radius:8px;margin-bottom:20px;font-size:13px}.errorbox p{margin:0;font-weight:600}.errorbox ul{padding-left:19px;margin:7px 0 0}
+.field-error{color:var(--error);font-size:12px;margin:6px 0 12px}
+.selection-note{font-size:12px;color:var(--warning);margin:10px 0 0}
+.link-summary{margin-top:22px;padding:14px 16px;border-radius:8px;background:#f6f5f2;display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:12px}
+.link-summary .link-id{color:var(--accent);font-weight:700}.link-arrow{color:#89918d}
+.review-counts{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0 23px}
+.review-box{border:1px solid var(--line);border-radius:9px;padding:18px;margin:15px 0}
+.review-box h3{margin:0;font-size:14px}.review-box p{font-size:14px;margin:9px 0 0}.user-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.review-doc{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #eceeea}.review-doc:last-child{border-bottom:0;padding-bottom:0}.review-doc b{display:block;font-size:13px}.review-doc small{display:block;color:var(--muted);font-size:11px}
+.review-prompts{font-size:13px;margin:12px 0 0;padding-left:20px}.review-prompts li{margin-top:5px}
+.confirmation{text-align:center;padding:32px 26px 22px}.send-icon{margin:0 auto 18px;width:64px;height:64px;border-radius:50%;background:#f2e9ec;color:var(--accent);display:grid;place-items:center}.send-icon svg{width:28px;height:28px}
+.confirmation h2{font-size:26px;letter-spacing:-.025em;margin:0 0 10px}.confirmation p{max-width:630px;margin:10px auto 15px;font-size:14px;color:var(--muted)}
+.receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 26px 23px}.receipt-box{border:1px solid var(--line);border-radius:9px;padding:17px}.receipt-box h3{font-size:13px;margin:0 0 10px}.receipt-box dl{margin:0}.receipt-box dt{font-size:11px;color:var(--muted);margin-top:10px}.receipt-box dd{margin:3px 0 0;font-size:13px}
+.timeline{list-style:none;padding:0;margin:0}.timeline li{position:relative;padding:0 0 16px 24px;font-size:12px;color:var(--muted)}.timeline li:before{content:"";width:9px;height:9px;position:absolute;left:0;top:5px;border:2px solid #c3c6c4;border-radius:50%;background:#fff}.timeline li:not(:last-child):after{content:"";position:absolute;left:5px;top:19px;bottom:3px;width:1px;background:#d8dcd8}.timeline li.now:before{border-color:var(--accent);background:var(--soft)}.timeline b{display:block;color:var(--ink);margin-bottom:2px}.timeline li:last-child{padding-bottom:0}
+.session-note{font-size:11px;color:var(--muted);margin:15px 0 0;display:flex;justify-content:space-between;gap:16px}
+dialog{border:1px solid var(--line);border-radius:13px;max-width:750px;width:calc(100% - 36px);padding:0;box-shadow:0 24px 90px #0004;color:var(--ink);max-height:86vh;background:#fff}
+dialog::backdrop{background:#1c263b70}
+.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:15px;padding:21px 24px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:20px;margin:4px 0 0}.dialog-head .close{border:1px solid var(--line);background:#fff;border-radius:6px;width:36px;height:36px;font-size:22px}
+.dialog-body{padding:21px 24px;max-height:56vh;overflow:auto}.dialog-body p{font-size:14px;margin-top:0}.dialog-body h3{font-size:14px;margin:18px 0 9px}.dialog-foot{padding:15px 24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.dialog-foot span{font-size:11px;color:var(--muted)}
+.doc-preview table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}.doc-preview th,.doc-preview td{text-align:left;border:1px solid var(--line);padding:9px;vertical-align:top}.doc-preview th{background:#f4f4f1}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:1500px){.layout{gap:38px}.body{padding:27px 30px}.prepare-layout{gap:32px}}
+@media(max-width:1100px){.layout{grid-template-columns:185px minmax(0,1fr);padding:22px;gap:22px}.panel-head,.body,.actions{padding:20px}.prepare-layout{grid-template-columns:1fr 1.15fr;gap:18px}.hero{grid-template-columns:1fr 175px}.step{font-size:11px;gap:5px}.progress{padding:16px}}
+@media(max-width:850px){.layout{display:block;padding:18px}.sidebar{display:none}.top{padding:15px 20px}.topright .who{display:none}.two-col{gap:12px}.prepare-layout{grid-template-columns:1fr}.hero-title{font-size:21px}.session-note{flex-wrap:wrap}}
+@media(max-width:560px){body{font-size:14px}.top{padding:12px 15px}.brand b{font-size:13px}.brand small{font-size:10px}.monogram{padding:7px;font-size:12px}.topright{font-size:10px}.demo{font-size:10px}.layout{padding:14px}.two-col,.receipt-grid{grid-template-columns:1fr}.hero{display:block}.focus-card{margin-top:15px}.facts{grid-template-columns:1fr;gap:12px}.panel-head{display:block}.panel-head>.badge{margin-top:12px}.progress{padding:14px}.step{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:10px}.step .num{min-width:22px;height:22px}.progress-top{font-size:11px}.body,.actions,.panel-head{padding:18px}.actions{flex-wrap:wrap}.actions .btn.primary{margin-left:auto}.actions-note{display:none}.dialog-head,.dialog-body,.dialog-foot{padding:16px}.doc-preview{overflow:auto}.receipt-grid{padding:0 18px 20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.top,.sidebar,.progress,.actions,.session-note,dialog,.text-button{display:none!important}.layout{display:block;padding:0}.panel{box-shadow:none}.demo{background:#fff;border-bottom:1px solid #aaa}.body{padding:15px}.review-doc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="top">
+  <div class="brand"><div class="monogram" aria-hidden="true">GRA</div><div><b>GORE Ayacucho</b><small>Atención de observaciones · Expedientes de obra</small></div></div>
+  <div class="topright"><span class="who">Rol de prueba: responsable de subsanación</span><span class="version">Prototipo v02</span></div>
+</header>
+<div class="demo">Caso y documentos ficticios para una prueba de UX. Los envíos son simulados.</div>
+<div class="layout">
+  <aside class="sidebar" aria-label="Contexto del expediente">
+    <p class="overline">Solicitud de ampliación</p><h2 class="side-heading">Expediente de prueba</h2>
+    <div class="current-item"><span class="obs-label">OBSERVACIÓN 01 / 01</span><b>Sustento de la afectación del plazo</b><span id="sideStatus" class="badge pending">Pendiente de subsanación</span></div>
+    <dl class="side-meta">
+      <dt>Código del expediente</dt><dd>DEMO-AAP-0148</dd>
+      <dt>Proyecto del caso</dt><dd>Mejoramiento vial · Tramo C</dd>
+      <dt>Responsable de subsanar</dt><dd>Residente de obra y equipo de apoyo</dd>
+      <dt>Revisión técnica</dt><dd>Evaluador de Infraestructura</dd>
+    </dl>
+    <div class="scope"><b>Alcance de esta prueba</b>Una observación, una respuesta y sus documentos de sustento.</div>
+  </aside>
+  <main id="main">
+    <div class="breadcrumb">Expediente DEMO-AAP-0148 / Observaciones</div>
+    <h1>Atiende la observación</h1>
+    <p class="subtitle">Comprende lo solicitado y prepara tu respuesta con sus evidencias.</p>
+    <nav class="progress" aria-label="Etapas del recorrido">
+      <div class="progress-top"><b id="stepText">Paso 1 de 5 · Revisar</b><span id="progressCaption">Avance del recorrido</span></div>
+      <div class="progress-track" role="progressbar" aria-label="Avance del recorrido, no de la evaluación técnica" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1" aria-valuetext="Paso 1 de 5" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+      <ol class="steps">
+        <li><button class="step" data-step="1" aria-current="step"><span class="num">1</span><span>Revisar</span></button></li>
+        <li><button class="step" data-step="2" disabled><span class="num">2</span><span>Comprender</span></button></li>
+        <li><button class="step" data-step="3" disabled><span class="num">3</span><span>Preparar</span></button></li>
+        <li><button class="step" data-step="4" disabled><span class="num">4</span><span>Verificar</span></button></li>
+        <li><button class="step" data-step="5" disabled><span class="num">5</span><span>Confirmación</span></button></li>
+      </ol>
+    </nav>
+
+    <section class="screen" data-screen="1" aria-labelledby="title1">
+      <div class="panel">
+        <header class="panel-head"><div><div class="obs-label">01 · SITUACIÓN DEL EXPEDIENTE</div><h2 id="title1" tabindex="-1">Tienes una observación por atender</h2><p>Revisa la solicitud de precisión antes de preparar tu subsanación.</p></div><span class="badge pending">Pendiente de subsanación</span></header>
+        <div class="body">
+          <div class="hero"><div><h3 class="hero-title">Falta sustentar cómo el evento afecta la fecha de culminación.</h3><p>El informe identifica una interrupción en el frente F-02, pero el cronograma presentado no permite seguir su efecto sobre las actividades posteriores.</p></div><div class="focus-card"><span>Ampliación solicitada en el caso</span><b>3 días</b><small>La procedencia aún debe evaluarse.</small></div></div>
+          <dl class="facts"><div><dt>Documento observado</dt><dd>Informe técnico IT-02, sección 4.2</dd></div><div><dt>Actividad referida</dt><dd>A120 · Preparación de subrasante</dd></div><div><dt>Siguiente acción</dt><dd>Presentar corrección y sustento</dd></div></dl>
+          <div class="note"><b>Tu tarea:</b> atiende la observación con una respuesta breve y los documentos que consideres pertinentes. El caso ya incluye documentos simulados para consultar.</div>
+        </div>
+        <footer class="actions"><span class="actions-note">Expediente y datos de ejemplo.</span><button class="btn primary" id="startBtn">Revisar observación <span aria-hidden="true">→</span></button></footer>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="2" aria-labelledby="title2" hidden>
+      <div class="panel">
+        <header class="panel-head"><div><div class="obs-label">02 · OBSERVACIÓN TÉCNICA</div><h2 id="title2" tabindex="-1">Qué se observó y qué se solicita</h2><p>OBS. 01 · Sustento de la afectación del plazo</p></div><span class="badge accent">Caso de prueba</span></header>
+        <div class="body">
+          <div class="two-col">
+            <article class="info-card"><h3><span class="labelnum">01</span> ¿Qué fue observado?</h3><p>El IT-02 vincula la interrupción del frente F-02 con A120. El cronograma adjunto no muestra la relación de esa actividad con A130, A140 y la fecha final propuesta.</p></article>
+            <article class="info-card"><h3><span class="labelnum">02</span> ¿Por qué necesita precisión?</h3><p>Sin esa secuencia no es posible contrastar cómo se sustentan los 3 días solicitados, ni distinguir la duración del evento de su efecto sobre la culminación.</p></article>
+            <article class="info-card"><h3><span class="labelnum">03</span> Criterio de revisión del caso</h3><p>Contrastar la relación entre evento, actividades afectadas, secuencia de trabajo y fecha final. Los documentos deben referirse al mismo evento y periodo.</p></article>
+            <article class="info-card tint"><h3><span class="labelnum">04</span> ¿Qué debes corregir?</h3><p>Explica la afectación de A120 y su relación con A130 y A140. Compara las fechas antes y después del evento y sustenta cómo se obtiene la variación solicitada.</p></article>
+            <article class="info-card tint"><h3><span class="labelnum">05</span> ¿Qué evidencia se solicita?</h3><ul><li><b>Cronograma CPM:</b> actividades, relaciones y fechas.</li><li><b>Cuadro comparativo:</b> programación antes y después.</li><li><b>Memoria explicativa:</b> relación entre evento y variación del plazo.</li></ul></article>
+            <article class="info-card"><h3><span class="labelnum">06</span> ¿Qué verificará el evaluador?</h3><p>La coherencia de la respuesta y los documentos. Presentar archivos permite solicitar su revisión; su contenido todavía requiere evaluación técnica.</p></article>
+          </div>
+          <details class="technical"><summary>Consultar términos y alcance del ejemplo</summary><p><b>CPM:</b> método de la ruta crítica, utilizado para representar actividades y sus relaciones. En esta prueba, observa cómo los documentos conectan las actividades con la fecha final.</p><p>El criterio y las fechas son didácticos. No representan un pronunciamiento del GORE ni una regla de cómputo contractual.</p></details>
+        </div>
+        <footer class="actions"><button class="btn" data-go="1">← Volver</button><button class="btn primary" data-go="3">Preparar subsanación →</button></footer>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="3" aria-labelledby="title3" hidden>
+      <div class="panel">
+        <header class="panel-head"><div><div class="obs-label">03 · RESPUESTA Y EVIDENCIAS</div><h2 id="title3" tabindex="-1">Prepara la subsanación</h2><p>Los campos con * son necesarios para pasar a la verificación.</p></div><span class="badge accent">En preparación</span></header>
+        <form id="responseForm" novalidate>
+          <div class="body">
+            <div class="errorbox" id="errorSummary" role="alert" tabindex="-1" hidden></div>
+            <div class="prepare-layout">
+              <div>
+                <label class="field-label" for="response">Corrección realizada *</label>
+                <p class="hint" id="responseHint">Explica brevemente qué corriges y cómo lo sustentan los documentos que vinculas.</p>
+                <textarea id="response" maxlength="1200" aria-required="true" aria-describedby="responseHint responseError" placeholder="Escribe aquí tu respuesta a la observación."></textarea>
+                <p id="responseError" class="field-error" hidden></p>
+                <div class="form-meta"><span>Sin mínimo de caracteres.</span><span id="charCount">0 / 1200</span></div>
+                <div class="mini-brief"><b>Recuerda lo solicitado</b><p>Relacionar el evento con A120, A130, A140 y la variación de la fecha final.</p><button type="button" class="text-button" data-go="2">Volver al detalle sin perder la respuesta</button></div>
+                <div class="coverage">
+                  <p><b>Tipos de documento solicitados</b></p>
+                  <div class="requirements" id="coverage"></div>
+                  <p style="margin-top:10px">Para continuar, vincula al menos un documento de cada tipo. Se comprueba su presencia por tipo, no su pertinencia técnica.</p>
+                </div>
+              </div>
+              <div>
+                <div class="section-title"><h3>Documentos de sustento *</h3><span class="badge" id="selectionCount">0 vinculados</span></div>
+                <p class="hint" id="documentHint">Puedes seleccionar varios. Consulta su contenido y versión antes de decidir cuáles sustentan tu respuesta.</p>
+                <div id="documentError" class="field-error" hidden></div>
+                <div class="doc-list" id="documentList" role="group" aria-label="Documentos disponibles" aria-describedby="documentHint documentError"></div>
+                <p class="selection-note" id="duplicateNote" hidden></p>
+              </div>
+            </div>
+            <div class="link-summary" aria-label="Relación de la subsanación"><span class="link-id">OBS. 01</span><span class="link-arrow" aria-hidden="true">→</span><span id="responseState">Respuesta pendiente</span><span class="link-arrow" aria-hidden="true">→</span><span id="linkedState">0 documentos vinculados</span></div>
+          </div>
+          <footer class="actions"><button type="button" class="btn" data-go="2">← Volver</button><button class="btn primary" type="submit">Revisar subsanación →</button></footer>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="4" aria-labelledby="title4" hidden>
+      <div class="panel">
+        <header class="panel-head"><div><div class="obs-label">04 · VERIFICACIÓN PREVIA</div><h2 id="title4" tabindex="-1">Revisa lo que vas a enviar</h2><p>Comprueba la correspondencia entre tu respuesta, los archivos y la observación.</p></div><span class="badge">Todavía no enviada</span></header>
+        <div class="body">
+          <div class="note blue"><b>Respuesta registrada y documentos vinculados.</b> Se ha verificado que hay texto y archivos de los tipos solicitados. La suficiencia y la conformidad técnica siguen pendientes.</div>
+          <div class="review-counts" id="reviewCounts"></div>
+          <div class="review-box"><span class="obs-label">OBS. 01</span><p>Sustentar la relación entre la interrupción de A120, las actividades posteriores y los 3 días solicitados.</p></div>
+          <div class="review-box"><div class="section-title"><h3>Tu respuesta</h3><button class="text-button" data-edit="response">Editar respuesta</button></div><p class="user-text" id="reviewResponse"></p></div>
+          <div class="review-box"><div class="section-title"><h3>Documentos vinculados a OBS. 01</h3><button class="text-button" data-edit="documents">Cambiar selección</button></div><div id="reviewDocs"></div></div>
+          <div class="note"><b>Antes de enviar, comprueba:</b><ul class="review-prompts"><li>¿La respuesta explica la corrección solicitada?</li><li>¿Los documentos corresponden al mismo evento y periodo?</li><li>¿Las versiones elegidas sustentan lo que afirmas?</li></ul></div>
+        </div>
+        <footer class="actions"><button class="btn" data-go="3">← Editar subsanación</button><button class="btn primary" id="sendBtn">Enviar a evaluación →</button></footer>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="5" aria-labelledby="title5" hidden>
+      <div class="panel">
+        <div class="confirmation">
+          <div class="send-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m21 3-7 18-4-7-7-4 18-7Z"/><path d="m10 14 5-5"/></svg></div>
+          <h2 id="title5" tabindex="-1">Envío simulado registrado</h2>
+          <span class="badge blue">Enviada · Pendiente de revisión</span>
+          <p>Tu respuesta y sus documentos están asociados a la OBS. 01 en esta demostración. La revisión técnica aún no ha comenzado.</p>
+        </div>
+        <div class="receipt-grid">
+          <section class="receipt-box"><h3>Detalle del envío simulado</h3><dl><dt>Código de prueba</dt><dd>DEMO-SUB-0148-01</dd><dt>Fecha y hora de esta interacción</dt><dd id="receiptDate"></dd><dt>Contenido registrado</dt><dd id="receiptCount"></dd></dl><button class="text-button" id="viewReceipt" style="margin-top:14px">Consultar lo enviado</button></section>
+          <section class="receipt-box"><h3>Qué ocurre después</h3><ol class="timeline"><li class="now"><b>Enviada, pendiente de revisión</b>Estado actual en la simulación.</li><li><b>En revisión técnica</b>Se registraría cuando el evaluador inicie la revisión.</li><li><b>Resultado de la evaluación</b>Podría validarse o requerir precisiones. Aún no hay un resultado.</li></ol></section>
+        </div>
+        <footer class="actions"><span class="actions-note">Recorrido de prueba completado.</span><button class="btn" id="resetBtn">Iniciar una nueva prueba</button></footer>
+      </div>
+    </section>
+    <div class="session-note"><span>Los datos se conservan al navegar entre pasos. Al recargar o cerrar esta página, se borran.</span><span>UX · Versión mejorada 02</span></div>
+    <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+  </main>
+</div>
+<dialog id="detailDialog" aria-labelledby="dialogTitle">
+  <header class="dialog-head"><div><span class="obs-label" id="dialogEyebrow">DOCUMENTO SIMULADO</span><h2 id="dialogTitle"></h2></div><button class="close" aria-label="Cerrar ventana" id="closeDialog">×</button></header>
+  <div class="dialog-body" id="dialogBody"></div>
+  <footer class="dialog-foot"><span id="dialogFooter"></span><button class="btn" id="dialogDone">Cerrar</button></footer>
+</dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+  <header class="dialog-head"><div><span class="obs-label">NUEVA PRUEBA</span><h2 id="resetTitle">¿Borrar los datos de esta sesión?</h2></div></header>
+  <div class="dialog-body"><p>Se eliminarán la respuesta y las selecciones de esta prueba. Volverás al inicio con todos los campos vacíos.</p></div>
+  <footer class="dialog-foot"><button class="btn" id="cancelReset">Conservar esta prueba</button><button class="btn primary" id="confirmReset">Borrar e iniciar</button></footer>
+</dialog>
+<script>
+'use strict';
+const types = {cpm:'Cronograma CPM',comparison:'Cuadro comparativo',memo:'Memoria explicativa'};
+const docs = [
+  {id:'cpm1',type:'cpm',title:'Cronograma de ejecución',version:'01',code:'CPM-01',date:'01 nov. 2026',description:'Programación de referencia del tramo C.',
+   html:'<p><b>Documento CPM-01 · Versión 01</b><br>Programación de referencia, anterior al evento del caso.</p><table><caption>Actividades y fechas de referencia</caption><thead><tr><th>Actividad</th><th>Relación</th><th>Periodo</th></tr></thead><tbody><tr><td>A120 · Preparación de subrasante</td><td>Inicio del frente F-02</td><td>02–06 nov.</td></tr><tr><td>A130 · Base granular</td><td>Después de A120</td><td>07–10 nov.</td></tr><tr><td>A140 · Acabado del tramo</td><td>Después de A130</td><td>11–15 nov.</td></tr></tbody></table><p>Fecha final de referencia: <b>15 de noviembre</b>. Este documento no incorpora el evento del 02 al 04 de noviembre.</p>'},
+  {id:'comparison2',type:'comparison',title:'Comparativo de programación',version:'02',code:'COMP-02',date:'05 nov. 2026',description:'Contraste de actividades y fecha final del tramo C.',
+   html:'<p><b>Documento COMP-02 · Versión 02</b><br>Comparación para el evento del frente F-02.</p><table><caption>Comparación antes y después del evento</caption><thead><tr><th>Actividad</th><th>Referencia</th><th>Propuesta</th></tr></thead><tbody><tr><td>A120</td><td>02–06 nov.</td><td>05–09 nov.</td></tr><tr><td>A130</td><td>07–10 nov.</td><td>10–13 nov.</td></tr><tr><td>A140</td><td>11–15 nov.</td><td>14–18 nov.</td></tr><tr><td>Fecha final</td><td>15 nov.</td><td>18 nov.</td></tr></tbody></table><p>Variación propuesta en el ejemplo: <b>3 días</b>. Referencias internas: cronograma CPM-02 y memoria MEM-02. La comparación requiere evaluación técnica.</p>'},
+  {id:'memo1',type:'memo',title:'Memoria de afectación del plazo',version:'01',code:'MEM-02',date:'05 nov. 2026',description:'Explicación del evento F-02 y su relación con la secuencia de trabajo.',
+   html:'<p><b>Documento MEM-02 · Versión 01</b><br>Evento de ejemplo: frente F-02 no disponible del 02 al 04 de noviembre.</p><h3>Relación con las actividades</h3><p>A120 inicia el 05 de noviembre. En la secuencia propuesta, A130 sucede a A120 y A140 sucede a A130. Las duraciones de estas actividades se mantienen respecto de la programación de referencia.</p><h3>Incidencia que se propone sustentar</h3><p>El cronograma CPM-02 desplaza la fecha final del 15 al 18 de noviembre. El cuadro COMP-02 permite contrastar las fechas. En este ejemplo simplificado no se plantea recuperación del desfase mediante otra secuencia.</p><h3>Alcance</h3><p>Se solicita la revisión de la relación entre evento, secuencia y variación de 3 días. Este documento es una explicación del solicitante y no una aprobación del evaluador.</p>'},
+  {id:'comparison1',type:'comparison',title:'Comparativo de programación',version:'01',code:'COMP-01',date:'04 nov. 2026',description:'Registro preliminar del evento y de la actividad afectada.',
+   html:'<p><b>Documento COMP-01 · Versión 01</b><br>Registro preliminar del frente F-02.</p><table><caption>Registro preliminar</caption><thead><tr><th>Evento</th><th>Actividad referida</th><th>Periodo</th></tr></thead><tbody><tr><td>Frente no disponible</td><td>A120 · Preparación de subrasante</td><td>02–04 nov.</td></tr></tbody></table><p>Este registro describe la duración del evento. No contiene fechas revisadas para A130 ni A140, ni una comparación de la fecha final del tramo.</p>'},
+  {id:'cpm2',type:'cpm',title:'Cronograma de ejecución',version:'02',code:'CPM-02',date:'05 nov. 2026',description:'Programación propuesta a partir del evento F-02.',
+   html:'<p><b>Documento CPM-02 · Versión 02</b><br>Secuencia propuesta después del evento.</p><table><caption>Actividades y fechas propuestas</caption><thead><tr><th>Actividad</th><th>Relación</th><th>Periodo</th></tr></thead><tbody><tr><td>A120 · Preparación de subrasante</td><td>Inicio tras liberación del frente F-02</td><td>05–09 nov.</td></tr><tr><td>A130 · Base granular</td><td>Después de A120</td><td>10–13 nov.</td></tr><tr><td>A140 · Acabado del tramo</td><td>Después de A130</td><td>14–18 nov.</td></tr></tbody></table><p>Fecha final propuesta: <b>18 de noviembre</b>. La secuencia se presenta como sustento de los 3 días solicitados. Se conecta con COMP-02 y MEM-02 para revisión.</p>'}
+];
+const state={step:1,maxStep:1,response:'',selected:new Set(),submitted:false,sentAt:null,attempted:false};
+const names=['','Revisar','Comprender','Preparar','Verificar','Confirmación'];
+const $=id=>document.getElementById(id);
+const detail=$('detailDialog');
+let opener=null;
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function selectedDocs(){return docs.filter(d=>state.selected.has(d.id));}
+function missingTypes(){return Object.keys(types).filter(t=>!selectedDocs().some(d=>d.type===t));}
+function go(n){
+  if(state.submitted&&n!==5)return;
+  if(n===5&&!state.submitted)return;
+  if(n===4&&!valid(false)){go(3);return;}
+  state.step=n;state.maxStep=Math.max(state.maxStep,n);
+  document.querySelectorAll('.screen').forEach(s=>s.hidden=Number(s.dataset.screen)!==n);
+  $('stepText').textContent='Paso '+n+' de 5 · '+names[n];
+  $('progressCaption').textContent=state.submitted?'Recorrido completado':'Avance del recorrido';
+  $('progressFill').style.width=n*20+'%';
+  $('progressBar').setAttribute('aria-valuenow',n);
+  $('progressBar').setAttribute('aria-valuetext','Paso '+n+' de 5');
+  document.querySelectorAll('[data-step]').forEach(b=>{
+    const s=Number(b.dataset.step);b.classList.toggle('done',s<n);b.disabled=state.submitted||s>state.maxStep||s===5;
+    if(s===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    b.querySelector('.num').textContent=s<n?'✓':s;
+  });
+  const hasStarted=state.maxStep>=3;
+  $('sideStatus').textContent=state.submitted?'Pendiente de revisión':hasStarted?'En preparación':'Pendiente de subsanación';
+  $('sideStatus').className='badge '+(state.submitted?'blue':hasStarted?'accent':'pending');
+  if(n===4)renderReview();
+  $('title'+n).focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function renderDocuments(){
+  $('documentList').innerHTML=docs.map(d=>'<article class="doc" id="card-'+d.id+'"><div class="doc-main"><input type="checkbox" id="doc-'+d.id+'" value="'+d.id+'" aria-describedby="desc-'+d.id+'"><div><label for="doc-'+d.id+'">'+escapeHTML(d.title)+' · v'+d.version+'</label><p class="doc-desc" id="desc-'+d.id+'">'+escapeHTML(d.description)+'</p></div></div><div class="doc-foot"><span class="doc-code">'+d.code+' · '+d.date+'</span><button class="text-button" type="button" data-preview="'+d.id+'" aria-label="Ver contenido de '+escapeHTML(d.title)+' versión '+d.version+'">Ver contenido</button></div></article>').join('');
+  $('documentList').addEventListener('change',e=>{
+    if(!e.target.matches('input[type=checkbox]'))return;
+    if(e.target.checked)state.selected.add(e.target.value);else state.selected.delete(e.target.value);
+    update();$('announcer').textContent=state.selected.size+' documentos vinculados a la observación 01.';
+  });
+}
+function update(){
+  $('charCount').textContent=state.response.length+' / 1200';
+  $('responseState').textContent=state.response.trim()?'Respuesta registrada':'Respuesta pendiente';
+  $('selectionCount').textContent=state.selected.size+' vinculados';
+  $('linkedState').textContent=state.selected.size+' documento'+(state.selected.size===1?'':'s')+' vinculado'+(state.selected.size===1?'':'s');
+  const selected=selectedDocs();
+  $('coverage').innerHTML=Object.entries(types).map(([t,label])=>{
+    const count=selected.filter(d=>d.type===t).length;
+    return '<span class="requirement '+(count?'linked':'')+'">'+label+' · '+count+' vinculado'+(count===1?'':'s')+'</span>';
+  }).join('');
+  docs.forEach(d=>{
+    const isSelected=state.selected.has(d.id);
+    $('card-'+d.id).classList.toggle('selected',isSelected);$('doc-'+d.id).checked=isSelected;
+  });
+  const duplicate=Object.keys(types).filter(t=>selected.filter(d=>d.type===t).length>1);
+  $('duplicateNote').hidden=!duplicate.length;
+  $('duplicateNote').textContent=duplicate.length?'Has vinculado varias versiones de: '+duplicate.map(t=>types[t]).join(', ')+'. Comprueba si todas son necesarias.':'';
+  if(state.attempted)valid(false);
+}
+function valid(focus){
+  const empty=!state.response.trim();const missing=missingTypes();const errors=[];
+  if(empty)errors.push('Describe la corrección que presentarías.');
+  if(missing.length)errors.push('Falta vincular: '+missing.map(t=>types[t]).join(', ')+'.');
+  if(state.attempted||focus){
+    $('response').setAttribute('aria-invalid',empty?'true':'false');
+    $('responseError').hidden=!empty;$('responseError').textContent=empty?'Escribe una respuesta. No se exige una extensión mínima.':'';
+    $('documentError').hidden=!missing.length;$('documentError').textContent=missing.length?'Vincula al menos un documento de cada tipo pendiente: '+missing.map(t=>types[t]).join(', ')+'.':'';
+    $('errorSummary').hidden=!errors.length;
+    $('errorSummary').innerHTML=errors.length?'<p>Revisa estos campos para continuar:</p><ul>'+errors.map(e=>'<li>'+escapeHTML(e)+'</li>').join('')+'</ul>':'';
+    if(errors.length&&focus){$('errorSummary').focus();$('errorSummary').scrollIntoView({block:'center'});}
+  }
+  return !errors.length;
+}
+function docRows(list,interactive){
+  return list.map(d=>'<div class="review-doc"><div><b>'+escapeHTML(d.title)+' · v'+d.version+'</b><small>'+d.code+' · '+types[d.type]+' · Vinculado a OBS. 01</small></div>'+(interactive?'<button class="text-button" data-preview="'+d.id+'">Consultar documento</button>':'')+'</div>').join('');
+}
+function renderReview(){
+  $('reviewResponse').textContent=state.response;
+  $('reviewDocs').innerHTML=docRows(selectedDocs(),true);
+  $('reviewCounts').innerHTML='<span class="badge accent">1 respuesta registrada</span><span class="badge accent">'+state.selected.size+' documentos vinculados</span><span class="badge">Evaluación técnica pendiente</span>';
+}
+function openDialog(title,eyebrow,html,footer){
+  opener=document.activeElement;
+  $('dialogTitle').textContent=title;$('dialogEyebrow').textContent=eyebrow;
+  $('dialogBody').innerHTML=html;$('dialogFooter').textContent=footer;
+  detail.showModal();$('dialogBody').scrollTop=0;$('closeDialog').focus();
+}
+function preview(id){
+  const d=docs.find(x=>x.id===id);if(!d)return;
+  openDialog(d.title+' · v'+d.version,'DOCUMENTO SIMULADO · '+d.code,
+    '<div class="doc-preview">'+d.html+'</div><div class="note" style="margin-top:16px">Extracto ficticio para esta prueba. Las fechas simplifican el caso y no constituyen un cálculo contractual.</div>',
+    'La consulta no cambia los documentos seleccionados.');
+}
+function closeDialog(){detail.close();if(opener&&opener.isConnected)opener.focus();}
+function send(){
+  if(state.submitted)return;
+  if(!valid(false)){go(3);return;}
+  state.submitted=true;state.sentAt=new Date();
+  $('receiptDate').textContent=new Intl.DateTimeFormat('es-PE',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Lima'}).format(state.sentAt)+' · Lima';
+  $('receiptCount').textContent='1 respuesta y '+state.selected.size+' documentos vinculados a OBS. 01.';
+  go(5);$('announcer').textContent='Envío simulado registrado. Pendiente de revisión técnica.';
+}
+function reset(){
+  $('resetDialog').close();state.step=1;state.maxStep=1;state.response='';state.selected.clear();state.submitted=false;state.sentAt=null;state.attempted=false;
+  $('response').value='';$('response').removeAttribute('aria-invalid');
+  ['errorSummary','responseError','documentError'].forEach(id=>{$(id).hidden=true;$(id).textContent='';});
+  $('reviewResponse').textContent='';$('reviewDocs').textContent='';$('receiptDate').textContent='';
+  document.querySelectorAll('details').forEach(d=>d.open=false);
+  update();go(1);
+}
+$('startBtn').addEventListener('click',()=>go(2));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.go))));
+document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.step))));
+$('response').addEventListener('input',e=>{state.response=e.target.value;update();});
+$('responseForm').addEventListener('submit',e=>{e.preventDefault();state.attempted=true;if(valid(true))go(4);});
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-preview]');if(p){preview(p.dataset.preview);return;}
+  const edit=e.target.closest('[data-edit]');if(edit){go(3);const target=edit.dataset.edit==='response'?$('response'):$('doc-'+docs[0].id);target.focus();target.scrollIntoView({block:'center'});}
+});
+$('sendBtn').addEventListener('click',send);
+$('closeDialog').addEventListener('click',closeDialog);$('dialogDone').addEventListener('click',closeDialog);
+detail.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});
+$('viewReceipt').addEventListener('click',()=>openDialog('Respuesta y documentos enviados','ENVÍO SIMULADO · DEMO-SUB-0148-01',
+  '<p><b>OBS. 01 · Sustento de la afectación del plazo</b></p><h3>Respuesta registrada</h3><p class="user-text">'+escapeHTML(state.response)+'</p><h3>Documentos vinculados</h3>'+docRows(selectedDocs(),false),
+  'Pendiente de revisión técnica. No existe una validación automática.'));
+$('resetBtn').addEventListener('click',()=>{$('resetDialog').showModal();$('cancelReset').focus();});
+$('cancelReset').addEventListener('click',()=>$('resetDialog').close());
+$('confirmReset').addEventListener('click',reset);
+renderDocuments();update();
+</script>
+</body>
+</html>
